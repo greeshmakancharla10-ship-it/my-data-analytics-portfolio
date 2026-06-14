@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Play, Pause, Volume2, VolumeX } from "lucide-react";
 import CinematicLayer from "./CinematicLayer";
 import styles from "../styles/VideoIntro.module.css";
 
-export default function VideoIntro() {
+export default function VideoIntro(): import("react").JSX.Element {
     const mainVideoRef = useRef<HTMLVideoElement>(null);
     const ambientVideoRef = useRef<HTMLVideoElement>(null);
     const containerRef = useRef<HTMLElement>(null);
@@ -15,31 +15,46 @@ export default function VideoIntro() {
     const [isMuted, setIsMuted] = useState(true);
     const [showSoundHint, setShowSoundHint] = useState(true);
 
-    // GSAP Entrance Animations
-    useEffect(() => {
+    // ✅ FIXED GSAP ANIMATION BLOCK
+    useLayoutEffect(() => {
+        if (!containerRef.current) return;
+
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-        // Initial fade in for the whole container
+        // Initial fade in
         gsap.set(containerRef.current, { opacity: 0 });
-        tl.to(containerRef.current, { opacity: 1, duration: 1.5 });
 
-        // Stagger text reveals
+        tl.to(containerRef.current, {
+            opacity: 1,
+            duration: 1.5,
+        });
+
+        // Text animation
         tl.fromTo(
             `.${styles.tagline}, .${styles.name}, .${styles.role}`,
             { y: 30, opacity: 0 },
-            { y: 0, opacity: 1, duration: 1.2, stagger: 0.2 },
+            {
+                y: 0,
+                opacity: 1,
+                duration: 1.2,
+                stagger: 0.2,
+            },
             "-=0.5"
         );
 
-        // Scroll indicator fade
+        // Scroll indicator
         tl.fromTo(
             `.${styles.scrollIndicator}`,
             { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 1 },
+            {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+            },
             "-=0.5"
         );
 
-        // Pulsing scroll line animation
+        // Scroll dot animation
         gsap.to(`.${styles.scrollDot}`, {
             y: 40,
             repeat: -1,
@@ -47,17 +62,22 @@ export default function VideoIntro() {
             ease: "power2.inOut",
         });
 
-        // Auto-hide sound hint after 5 seconds
+        // Sound hint auto-hide
         const hintTimer = setTimeout(() => {
-            gsap.to(`.${styles.soundHint}`, { opacity: 0, duration: 0.5, onComplete: () => setShowSoundHint(false) });
+            gsap.to(`.${styles.soundHint}`, {
+                opacity: 0,
+                duration: 0.5,
+                onComplete: () => setShowSoundHint(false),
+            });
         }, 5000);
 
         return () => clearTimeout(hintTimer);
     }, []);
 
-    // Synchronize playing states
+    // 🎮 Video controls
     const togglePlay = () => {
         if (!mainVideoRef.current || !ambientVideoRef.current) return;
+
         if (isPlaying) {
             mainVideoRef.current.pause();
             ambientVideoRef.current.pause();
@@ -65,13 +85,18 @@ export default function VideoIntro() {
             mainVideoRef.current.play();
             ambientVideoRef.current.play();
         }
+
         setIsPlaying(!isPlaying);
     };
 
     const toggleMute = () => {
         setIsMuted(!isMuted);
+
         if (showSoundHint) {
-            gsap.to(`.${styles.soundHint}`, { opacity: 0, duration: 0.3 });
+            gsap.to(`.${styles.soundHint}`, {
+                opacity: 0,
+                duration: 0.3,
+            });
             setShowSoundHint(false);
         }
     };
@@ -85,10 +110,10 @@ export default function VideoIntro() {
 
     return (
         <section ref={containerRef} className={styles.heroSection}>
-            {/* Blurred Ambient Foundation */}
+            {/* Blurred Ambient Video */}
             <video
                 ref={ambientVideoRef}
-                src={"/avatar-cinematic.mp4.mp4"} // Replace with your video path
+                src="/avatar-cinematic.mp4"
                 className={styles.ambientVideo}
                 autoPlay
                 muted
@@ -96,10 +121,10 @@ export default function VideoIntro() {
                 playsInline
             />
 
-            {/* Main Sharp Video */}
+            {/* Main Video */}
             <video
                 ref={mainVideoRef}
-                src={"/avatar-cinematic.mp4.mp4"} // Replace with your video path
+                src="/avatar-cinematic.mp4"
                 className={styles.mainVideo}
                 autoPlay
                 muted={isMuted}
@@ -107,94 +132,62 @@ export default function VideoIntro() {
                 playsInline
             />
 
-            {/* Lighting and Gradients */}
+            {/* Overlay */}
             <div className={styles.overlay} />
 
-            {/* Three.js Bokeh Layer */}
+            {/* Three.js Layer */}
             <CinematicLayer />
 
-            {/* Content */}
-            <div className="relative z-10 max-w-5xl px-8 md:px-16">
-                <p className="mb-6 tracking-[0.4em] text-sm uppercase text-gray-300">
-                    DATA ANALYTICS PORTFOLIO
-                </p>
+            {/* Content (IMPORTANT: now using your CSS classes instead of Tailwind mix) */}
+            <div className={styles.content}>
+                <span className={styles.tagline}>DATA ANALYTICS PORTFOLIO</span>
 
-                <h1 className="text-6xl md:text-8xl lg:text-9xl font-black leading-none text-white">
-                    GREESHMA
-                    <br />
-                    KANCHARLA
+                <h1 className={styles.name}>
+                    GREESHMA <br /> KANCHARLA
                 </h1>
 
-                <p className="mt-6 max-w-2xl text-lg md:text-2xl text-gray-300">
-                    Aspiring Data Analyst passionate about transforming data into
-                    meaningful insights through Power BI, Python, SQL, Excel,
-                    Machine Learning, and Data Visualization.
+                <p className={styles.role}>
+                    Aspiring Data Analyst passionate about transforming data into insights.
                 </p>
-
-                <div className="mt-8 flex flex-wrap gap-3">
-                    {[
-                        "Power BI",
-                        "Python",
-                        "SQL",
-                        "Excel",
-                        "Machine Learning",
-                        "Data Analytics",
-                        "Data Visualization"
-                    ].map((skill) => (
-                        <span
-                            key={skill}
-                            className="rounded-full border border-white/30 px-4 py-2 text-sm text-white"
-                        >
-                            {skill}
-                        </span>
-                    ))}
-                </div>
-
-                <div className="mt-10 flex flex-wrap gap-4">
-                    <a
-                        href="#projects"
-                        className="rounded-full border border-white px-8 py-4 font-semibold text-white"
-                    >
-                        View Projects
-                    </a>
-
-                    <a
-                        href="#education"
-                        className="rounded-full border border-white px-8 py-4 font-semibold text-white"
-                    >
-                        Education
-                    </a>
-
-                    <a href="#skills" className="text-sm text-white/80 underline">
-                        Skills
-                    </a>
-
-                    <a href="#contact" className="text-sm text-white/80 underline">
-                        Contact
-                    </a>
-                </div>
             </div>
 
-            {/* Glassmorphic Media Controls */}
+            {/* Controls */}
             <div className={styles.controls}>
                 {showSoundHint && (
                     <div className={styles.soundHint}>Tap for sound</div>
                 )}
-                <button onClick={toggleMute} className={styles.controlBtn} aria-label="Toggle sound">
+
+                <button
+                    onClick={toggleMute}
+                    className={styles.controlBtn}
+                    aria-label="Toggle sound"
+                >
                     {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
                 </button>
-                <button onClick={togglePlay} className={styles.controlBtn} aria-label="Play/Pause">
-                    {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+
+                <button
+                    onClick={togglePlay}
+                    className={styles.controlBtn}
+                    aria-label="Play/Pause"
+                >
+                    {isPlaying ? (
+                        <Pause size={20} />
+                    ) : (
+                        <Play size={20} />
+                    )}
                 </button>
             </div>
 
-            {/* Scroll Indicator */}
-            <div className={styles.scrollIndicator} onClick={handleScrollClick}>
+            {/* Scroll */}
+            <div
+                className={styles.scrollIndicator}
+                onClick={handleScrollClick}
+            >
                 <span className={styles.scrollText}>Discover</span>
                 <div className={styles.scrollLine}>
                     <div className={styles.scrollDot} />
                 </div>
             </div>
-        </section >
+        </section>
     );
 }
